@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <title>体积计算APP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 15px;
+            min-height: 100vh;
+            padding-bottom: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            color: white;
+        }
+        
+        h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            background: #f0f0f0;
+            border-radius: 12px;
+            padding: 4px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px 8px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+            border-radius: 10px;
+        }
+        
+        .tab.active {
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #444;
+            font-size: 13px;
+        }
+        
+        input,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .button-secondary {
+            background: #f0f0f0;
+            color: #333;
+            box-shadow: none;
+        }
+        
+        .button-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .button-small {
+            padding: 8px 16px;
+            font-size: 13px;
+            width: auto;
+        }
+        
+        .button-danger {
+            background: #ef5350;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 18px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+        }
+        
+        .result h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .result h3::before {
+            content: '📊';
+            margin-right: 8px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        
+        .result-label {
+            font-weight: 500;
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .result-value {
+            color: #333;
+            font-weight: 700;
+            color: #667eea;
+            font-size: 13px;
+        }
+        
+        .result-highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 12px;
+            text-align: center;
+        }
+        
+        .result-highlight .label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .result-highlight .value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+        
+        .visualization {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .visualization h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+        
+        .view-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .view-box {
+            background: white;
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .view-box h4 {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .vehicle-schema {
+            margin: 10px auto;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        
+        .vehicle-box {
+            border: 3px solid #333;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #e3f2fd 0%, #bbdefb 100%);
+            position: relative;
+            margin: 0 auto;
+            min-height: 80px;
+        }
+        
+        .vehicle-label {
+            font-size: 11px;
+            color: #666;
+            margin-top: 8px;
+            text-align: center;
+        }
+        
+        .cargo-item {
+            background: linear-gradient(135deg, #ffcc80 0%, #ff9800 100%);
+            border: 1px solid #e65100;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 700;
+            color: #e65100;
+            position: absolute;
+        }
+        
+        .vehicle-selector {
+            margin-bottom: 15px;
+        }
+        
+        .vehicle-types {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .vehicle-type {
+            padding: 10px 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            position: relative;
+        }
+        
+        .vehicle-type:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+        
+        .vehicle-type.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .vehicle-type .icon {
+            font-size: 20px;
+            margin-bottom: 3px;
+        }
+        
+        .vehicle-type .name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .vehicle-type .size {
+            font-size: 10px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+        
+        .vehicle-type .delete-btn {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 14px;
+            color: #ef5350;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .vehicle-type:hover .delete-btn {
+            opacity: 1;
+        }
+        
+        .custom-vehicle-form {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        
+        .custom-vehicle-form .form-row {
+            margin-bottom: 10px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        
+        .form-row .form-group {
+            margin-bottom: 0;
+        }
+        
+        .form-row label {
+            font-size: 12px;
+        }
+        
+        .form-row-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .form-row-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 10px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #1565c0;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .comparison-item {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .comparison-item .title {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        
+        .comparison-item .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .comparison-item .unit {
+            font-size: 11px;
+            color: #999;
+        }
+        
+        .warning {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 10px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 12px;
+            font-size: 12px;
+            color: #e65100;
+        }
+        
+        .material-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .material-item {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        
+        .material-item:hover {
+            border-color: #667eea;
+        }
+        
+        .material-item.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .material-item .name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .material-item .density {
+            font-size: 10px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+        
+        .shape-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .shape-selector-main {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .shape-selector-main .shape-item {
+            padding: 10px 6px;
+        }
+        
+        .shape-selector-main .shape-item .icon {
+            font-size: 20px;
+        }
+        
+        .shape-selector-main .shape-item .name {
+            font-size: 11px;
+        }
+        
+        .shape-item {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        
+        .shape-item:hover {
+            border-color: #667eea;
+        }
+        
+        .shape-item.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .shape-item .icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .shape-item .name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .modal-header h3 {
+            color: #667eea;
+            font-size: 18px;
+        }
+        
+        .modal-close {
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .dimension-labels {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #666;
+        }
+        
+        .compact-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .compact-col {
+            background: #fafafa;
+            border-radius: 10px;
+            padding: 10px;
+        }
+        
+        .compact-col .result {
+            margin-top: 8px;
+        }
+        
+        .compact-col .result h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .compact-col .result-item {
+            padding: 6px 0;
+        }
+        
+        .compact-col .result-highlight {
+            padding: 8px;
+        }
+        
+        .compact-col .result-highlight .value {
+            font-size: 20px;
+        }
+        
+        .compact-col .info-box {
+            padding: 6px;
+            font-size: 11px;
+        }
+        
+        .compact-col .material-selector {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        
+        .compact-col .material-item {
+            padding: 6px;
+        }
+        
+        .compact-col .material-item .name {
+            font-size: 11px;
+        }
+        
+        .compact-col .material-item .density {
+            font-size: 9px;
+        }
+        
+        .compact-col .shape-selector {
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        
+        .compact-col .shape-item {
+            padding: 8px;
+        }
+        
+        .compact-col .shape-item .icon {
+            font-size: 18px;
+        }
+        
+        .compact-col .shape-item .name {
+            font-size: 11px;
+        }
+        
+        .compact-col .form-group input,
+        .compact-col .form-group select {
+            font-size: 13px;
+        }
+        
+        @media (max-width: 600px) {
+            .compact-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .shape-selector-main {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .vehicle-types {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            .view-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .material-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .header {
+                padding: 15px 0;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            input, select {
+                font-size: 16px !important;
+            }
+            
+            .button {
+                padding: 12px !important;
+                font-size: 15px !important;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .shape-selector-main {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .vehicle-types {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>体积计算APP</h1>
+            <div class="subtitle">货物运输装载量智能计算工具</div>
+        </div>
+        
+        <div class="card">
+            <div class="tab-container">
+                <div class="tab active" data-tab="tab1">货物体积</div>
+                <div class="tab" data-tab="tab2">装载量</div>
+                <div class="tab" data-tab="tab3">车辆管理</div>
+            </div>
+            
+            <div class="tab-content active" id="tab1">
+                <div class="section-title" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+                    <span>货物信息</span>
+                    <button onclick="showSaveCargoModal()" style="background:none;border:none;color:#667eea;font-size:12px;padding:4px 8px;">💾 保存货物</button>
+                </div>
+                
+                <div class="cargo-selector" style="margin-bottom:10px;">
+                    <select id="savedCargoSelect" onchange="loadSavedCargo()" style="width:100%;padding:10px;border:2px solid #e0e0e0;border-radius:8px;font-size:14px;">
+                        <option value="">-- 选择已保存的货物 --</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" style="margin-bottom:10px;">
+                    <input type="text" id="cargoName" placeholder="货物名称（可自定义）" style="padding:10px;font-size:14px;">
+                </div>
+                
+                <div class="section-title" style="margin:10px 0 8px 0;font-size:13px;">货物形状</div>
+                <div class="shape-selector-main" id="shapeSelectorMain"></div>
+                
+                <div id="shapeParamsMain" style="margin-top:10px;"></div>
+                
+                <div class="form-row" style="margin-top:10px;">
+                    <div class="form-group" style="margin:0;">
+                        <input type="number" id="cargoQuantity" placeholder="数量" min="1" step="1" value="1" style="padding:10px;font-size:14px;" oninput="updateTotalWeight()">
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <input type="number" id="cargoWeight" placeholder="单件重量(kg)" min="0.01" step="0.01" style="padding:10px;font-size:14px;" oninput="updateTotalWeight()">
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <input type="text" id="totalWeight" placeholder="总重量(kg)" readonly style="padding:10px;font-size:14px;background:#f5f5f5;">
+                    </div>
+                </div>
+                
+                <div class="form-row" style="margin-top:8px;">
+                    <div class="form-group" style="margin:0;">
+                        <select id="stackable" style="padding:10px;font-size:14px;">
+                            <option value="yes">可堆叠</option>
+                            <option value="no">不可堆叠</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <select id="materialSelect" onchange="updateDensity()" style="padding:10px;font-size:14px;">
+                            <option value="">-- 材料密度 --</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row" style="margin-top:8px;">
+                    <div class="form-group" style="margin:0;flex:2;">
+                        <input type="number" id="customDensity" placeholder="密度(g/cm³)" min="0.001" step="0.001" style="padding:10px;font-size:14px;">
+                    </div>
+                    <div class="form-group" style="margin:0;flex:1;">
+                        <button class="button" onclick="calculateMass()" style="padding:10px;font-size:14px;background:linear-gradient(135deg, #ff9800 0%, #f57c00 100%);width:100%;">⚖️ 计算质量</button>
+                    </div>
+                </div>
+                
+                <div class="section-title" style="margin:12px 0 8px 0;">运输车辆</div>
+                <div class="vehicle-selector" style="margin-bottom:8px;">
+                    <select id="vehicleSelect" onchange="selectVehicleFromDropdown()" style="padding:10px;font-size:14px;"></select>
+                </div>
+                <div class="vehicle-types" id="vehicleTypesContainer"></div>
+                
+                <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px;">
+                    <button class="button" onclick="calculateCargo()" style="padding:12px;font-size:14px;">📊 计算体积</button>
+                </div>
+                
+                <div id="cargoResult" class="result" style="display: none;"></div>
+                <div id="massResult" class="result" style="display: none;"></div>
+                <div id="cargoVisualization" class="visualization" style="display: none;"></div>
+            </div>
+            
+            <div class="tab-content" id="tab2">
+                <div class="section-title">车厢信息</div>
+                
+                <div class="info-box">
+                    💡 请输入车厢内部净尺寸，不包含车厢壁厚度
+                </div>
+                
+                <div class="vehicle-selector">
+                    <select id="truckSelect" onchange="selectTruckFromDropdown()"></select>
+                </div>
+                
+                <label>车厢尺寸 (厘米)</label>
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="number" id="truckLength" placeholder="长" min="1" step="1">
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="truckWidth" placeholder="宽" min="1" step="1">
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="truckHeight" placeholder="高" min="1" step="1">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>标准载重 (kg)</label>
+                    <input type="number" id="truckLoad" placeholder="请输入车辆标准载重" min="1" step="1">
+                </div>
+                
+                <div class="section-title">货物信息</div>
+                
+                <label>货物尺寸 (厘米)</label>
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="number" id="itemLength" placeholder="长" min="0.1" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="itemWidth" placeholder="宽" min="0.1" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="itemHeight" placeholder="高" min="0.1" step="0.1">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>单位重量(kg)</label>
+                        <input type="number" id="itemWeight" placeholder="重量" min="0.01" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>是否可堆叠</label>
+                        <select id="itemStackable">
+                            <option value="yes">可堆叠</option>
+                            <option value="no">不可堆叠</option>
+                        </select>
+                    </div>
+                    <div class="form-group"></div>
+                </div>
+                
+                <button class="button" onclick="calculateLoad()">📊 计算装载量</button>
+                
+                <div id="loadResult" class="result" style="display: none;"></div>
+                
+                <div id="loadVisualization" class="visualization" style="display: none;"></div>
+            </div>
+            
+            <div class="tab-content" id="tab3">
+                <div class="section-title">车辆列表</div>
+                
+                <div class="info-box">
+                    💡 点击"添加车辆"创建自定义车辆，数据将保存在本地浏览器中
+                </div>
+                
+                <div id="vehicleList"></div>
+                
+                <button class="button" onclick="showAddVehicleModal()">➕ 添加车辆</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="addVehicleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加自定义车辆</h3>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            
+            <div class="form-group">
+                <label>车辆名称</label>
+                <input type="text" id="newVehicleName" placeholder="例如：9.6米厢式货车">
+            </div>
+            
+            <label>车厢尺寸 (厘米)</label>
+            <div class="form-row">
+                <div class="form-group">
+                    <input type="number" id="newVehicleLength" placeholder="长">
+                </div>
+                <div class="form-group">
+                    <input type="number" id="newVehicleWidth" placeholder="宽">
+                </div>
+                <div class="form-group">
+                    <input type="number" id="newVehicleHeight" placeholder="高">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>标准载重 (kg)</label>
+                <input type="number" id="newVehicleLoad" placeholder="标准载重">
+            </div>
+            
+            <button class="button" onclick="saveVehicle()">💾 保存车辆</button>
+        </div>
+    </div>
+    
+    <script>
+        const defaultVehicles = {
+            van: { id: 'van', length: 200, width: 120, height: 100, load: 500, name: '面包车', icon: '🚐', isDefault: true },
+            small: { id: 'small', length: 300, width: 150, height: 150, load: 1000, name: '小型货车', icon: '🚚', isDefault: true },
+            medium: { id: 'medium', length: 420, width: 180, height: 180, load: 2000, name: '中型货车', icon: '🚛', isDefault: true },
+            large: { id: 'large', length: 600, width: 230, height: 250, load: 5000, name: '大型货车', icon: '🚛', isDefault: true }
+        };
+        
+        const materials = [
+            { id: 'steel', name: '钢材', density: 7.85 },
+            { id: 'aluminum', name: '铝材', density: 2.7 },
+            { id: 'copper', name: '铜材', density: 8.96 },
+            { id: 'iron', name: '铸铁', density: 7.2 },
+            { id: 'pvc', name: 'PVC', density: 1.4 },
+            { id: 'wood', name: '木材', density: 0.6 }
+        ];
+        
+        const shapes = [
+            { id: 'plate', name: '板材', icon: '📄', params: ['length', 'width', 'thickness'] },
+            { id: 'pipe', name: '圆管', icon: '⭕', params: ['length', 'outerDiameter', 'innerDiameter'] },
+            { id: 'solidpipe', name: '实心圆棒', icon: '⚫', params: ['length', 'diameter'] },
+            { id: 'rectpipe', name: '方管', icon: '⬜', params: ['length', 'outerWidth', 'outerHeight', 'thickness'] },
+            { id: 'ibeam', name: '工字钢', icon: '�', params: ['length', 'height', 'flangeWidth', 'webThick', 'flangeThick'] }
+        ];
+        
+        let vehicles = {};
+        let savedCargos = {};
+        let selectedVehicle = 'van';
+        let selectedMaterial = 'steel';
+        let selectedShape = 'plate';
+        
+        function init() {
+            loadVehicles();
+            loadSavedCargos();
+            renderVehicleTypes();
+            renderVehicleSelects();
+            renderMaterialSelect();
+            renderShapeSelectorMain();
+            renderVehicleList();
+            renderSavedCargoSelect();
+            updateShapeParams();
+        }
+        
+        function loadSavedCargos() {
+            const saved = localStorage.getItem('savedCargos');
+            savedCargos = saved ? JSON.parse(saved) : {};
+        }
+        
+        function saveCargosToStorage() {
+            localStorage.setItem('savedCargos', JSON.stringify(savedCargos));
+        }
+        
+        function renderSavedCargoSelect() {
+            const select = document.getElementById('savedCargoSelect');
+            if (select) {
+                select.innerHTML = '<option value="">-- 选择已保存的货物 --</option>';
+                for (let key in savedCargos) {
+                    const c = savedCargos[key];
+                    select.innerHTML += `<option value="${key}">${c.name} (${c.shapeName})</option>`;
+                }
+            }
+        }
+        
+        function loadSavedCargo() {
+            const select = document.getElementById('savedCargoSelect');
+            const key = select.value;
+            if (!key) return;
+            
+            const cargo = savedCargos[key];
+            if (!cargo) return;
+            
+            document.getElementById('cargoName').value = cargo.name || '';
+            selectedShape = cargo.shape || 'plate';
+            renderShapeSelectorMain();
+            
+            setTimeout(() => {
+                if (cargo.params) {
+                    for (let p in cargo.params) {
+                        const el = document.getElementById('param_' + p);
+                        if (el) el.value = cargo.params[p];
+                    }
+                }
+                document.getElementById('cargoQuantity').value = cargo.quantity || 1;
+                document.getElementById('cargoWeight').value = cargo.weight || '';
+                document.getElementById('stackable').value = cargo.stackable || 'yes';
+                document.getElementById('customDensity').value = cargo.density || '';
+                if (cargo.material) {
+                    document.getElementById('materialSelect').value = cargo.material;
+                }
+                updateTotalWeight();
+            }, 50);
+        }
+        
+        function showSaveCargoModal() {
+            const name = document.getElementById('cargoName').value.trim() || '货物' + Date.now();
+            const key = 'cargo_' + Date.now();
+            
+            const shape = shapes.find(s => s.id === selectedShape);
+            const params = {};
+            shape.params.forEach(p => {
+                const el = document.getElementById('param_' + p);
+                if (el && el.value) params[p] = parseFloat(el.value);
+            });
+            
+            savedCargos[key] = {
+                name: name,
+                shape: selectedShape,
+                shapeName: shape.name,
+                params: params,
+                quantity: parseInt(document.getElementById('cargoQuantity').value) || 1,
+                weight: parseFloat(document.getElementById('cargoWeight').value) || null,
+                stackable: document.getElementById('stackable').value,
+                density: parseFloat(document.getElementById('customDensity').value) || null,
+                material: document.getElementById('materialSelect').value
+            };
+            
+            saveCargosToStorage();
+            renderSavedCargoSelect();
+            alert('货物已保存！');
+        }
+        
+        function renderMaterialSelect() {
+            const select = document.getElementById('materialSelect');
+            if (select) {
+                select.innerHTML = '<option value="">-- 材料密度 --</option>';
+                materials.forEach(m => {
+                    select.innerHTML += `<option value="${m.id}">${m.name} (${m.density}g/cm³)</option>`;
+                });
+            }
+        }
+        
+        function updateDensity() {
+            const select = document.getElementById('materialSelect');
+            const material = materials.find(m => m.id === select.value);
+            if (material) {
+                document.getElementById('customDensity').value = material.density;
+            }
+        }
+        
+        function updateTotalWeight() {
+            const quantity = parseFloat(document.getElementById('cargoQuantity').value) || 0;
+            const unitWeight = parseFloat(document.getElementById('cargoWeight').value) || 0;
+            const totalWeight = quantity * unitWeight;
+            document.getElementById('totalWeight').value = totalWeight > 0 ? totalWeight.toFixed(2) : '';
+        }
+        
+        function renderShapeSelectorMain() {
+            const container = document.getElementById('shapeSelectorMain');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            shapes.forEach(s => {
+                const div = document.createElement('div');
+                div.className = `shape-item ${selectedShape === s.id ? 'active' : ''}`;
+                div.innerHTML = `
+                    <div class="icon">${s.icon}</div>
+                    <div class="name">${s.name}</div>
+                `;
+                div.onclick = () => {
+                    selectedShape = s.id;
+                    renderShapeSelectorMain();
+                    updateShapeParams();
+                };
+                container.appendChild(div);
+            });
+        }
+        
+        function updateShapeParams() {
+            const container = document.getElementById('shapeParamsMain');
+            if (!container) return;
+            
+            const shape = shapes.find(s => s.id === selectedShape);
+            if (!shape) return;
+            
+            const paramLabels = {
+                length: '长度(cm)',
+                outerDiameter: '外径(cm)',
+                innerDiameter: '内径(cm)',
+                diameter: '直径(cm)',
+                outerWidth: '外宽(cm)',
+                outerHeight: '外高(cm)',
+                thickness: '壁厚(cm)',
+                width: '宽度(cm)',
+                height: '高度(cm)',
+                flangeWidth: '翼宽(cm)',
+                webThick: '腹厚(cm)',
+                flangeThick: '翼厚(cm)'
+            };
+            
+            let html = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">';
+            shape.params.forEach(p => {
+                html += `<div class="form-group" style="margin:0;">
+                    <input type="number" id="param_${p}" placeholder="${paramLabels[p]}" min="0.1" step="0.1" style="padding:10px;font-size:14px;width:100%;">
+                </div>`;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+        
+        function loadVehicles() {
+            const saved = localStorage.getItem('customVehicles');
+            const customVehicles = saved ? JSON.parse(saved) : {};
+            vehicles = { ...defaultVehicles, ...customVehicles };
+        }
+        
+        function saveVehiclesToStorage() {
+            const customVehicles = {};
+            for (let key in vehicles) {
+                if (!vehicles[key].isDefault) {
+                    customVehicles[key] = vehicles[key];
+                }
+            }
+            localStorage.setItem('customVehicles', JSON.stringify(customVehicles));
+        }
+        
+        function renderVehicleTypes() {
+            const container = document.getElementById('vehicleTypesContainer');
+            container.innerHTML = '';
+            
+            for (let key in vehicles) {
+                const v = vehicles[key];
+                const div = document.createElement('div');
+                div.className = `vehicle-type ${selectedVehicle === key ? 'active' : ''}`;
+                div.dataset.type = key;
+                div.innerHTML = `
+                    <div class="icon">${v.icon || '🚛'}</div>
+                    <div class="name">${v.name}</div>
+                    <div class="size">${(v.length/100).toFixed(1)}×${(v.width/100).toFixed(1)}×${(v.height/100).toFixed(1)}m</div>
+                    ${!v.isDefault ? '<span class="delete-btn" onclick="event.stopPropagation();deleteVehicle(\'' + key + '\')">✕</span>' : ''}
+                `;
+                div.onclick = () => selectVehicle(key);
+                container.appendChild(div);
+            }
+        }
+        
+        function renderVehicleSelects() {
+            const selects = ['vehicleSelect', 'truckSelect'];
+            selects.forEach(id => {
+                const select = document.getElementById(id);
+                if (select) {
+                    select.innerHTML = '<option value="">-- 选择车辆 --</option>';
+                    for (let key in vehicles) {
+                        const v = vehicles[key];
+                        select.innerHTML += `<option value="${key}">${v.name} (${v.length}×${v.width}×${v.height}cm, 载重${v.load}kg)</option>`;
+                    }
+                }
+            });
+        }
+        
+        function selectVehicle(key) {
+            selectedVehicle = key;
+            renderVehicleTypes();
+        }
+        
+        function selectVehicleFromDropdown() {
+            const select = document.getElementById('vehicleSelect');
+            if (select.value) {
+                selectVehicle(select.value);
+            }
+        }
+        
+        function selectTruckFromDropdown() {
+            const select = document.getElementById('truckSelect');
+            if (select.value) {
+                const v = vehicles[select.value];
+                document.getElementById('truckLength').value = v.length;
+                document.getElementById('truckWidth').value = v.width;
+                document.getElementById('truckHeight').value = v.height;
+                document.getElementById('truckLoad').value = v.load;
+            }
+        }
+        
+        function showAddVehicleModal() {
+            document.getElementById('addVehicleModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('addVehicleModal').classList.remove('active');
+        }
+        
+        function saveVehicle() {
+            const name = document.getElementById('newVehicleName').value.trim();
+            const length = parseInt(document.getElementById('newVehicleLength').value);
+            const width = parseInt(document.getElementById('newVehicleWidth').value);
+            const height = parseInt(document.getElementById('newVehicleHeight').value);
+            const load = parseInt(document.getElementById('newVehicleLoad').value);
+            
+            if (!name || !length || !width || !height || !load) {
+                alert('请填写所有字段');
+                return;
+            }
+            
+            const id = 'custom_' + Date.now();
+            vehicles[id] = {
+                id: id,
+                name: name,
+                length: length,
+                width: width,
+                height: height,
+                load: load,
+                icon: '🚛',
+                isDefault: false
+            };
+            
+            saveVehiclesToStorage();
+            renderVehicleTypes();
+            renderVehicleSelects();
+            renderVehicleList();
+            closeModal();
+            
+            document.getElementById('newVehicleName').value = '';
+            document.getElementById('newVehicleLength').value = '';
+            document.getElementById('newVehicleWidth').value = '';
+            document.getElementById('newVehicleHeight').value = '';
+            document.getElementById('newVehicleLoad').value = '';
+            
+            alert('车辆添加成功！');
+        }
+        
+        function deleteVehicle(key) {
+            if (vehicles[key].isDefault) {
+                alert('默认车辆不能删除');
+                return;
+            }
+            
+            if (confirm('确定要删除此车辆吗？')) {
+                delete vehicles[key];
+                saveVehiclesToStorage();
+                renderVehicleTypes();
+                renderVehicleSelects();
+                renderVehicleList();
+                
+                if (selectedVehicle === key) {
+                    selectedVehicle = 'van';
+                    renderVehicleTypes();
+                }
+            }
+        }
+        
+        function renderVehicleList() {
+            const container = document.getElementById('vehicleList');
+            let html = '';
+            
+            for (let key in vehicles) {
+                const v = vehicles[key];
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">
+                            ${v.icon || '🚛'} ${v.name}
+                            ${v.isDefault ? '<span style="font-size:10px;color:#999;">(默认)</span>' : ''}
+                        </span>
+                        <span class="result-value" style="font-size:11px;">
+                            ${v.length}×${v.width}×${v.height}cm | ${v.load}kg
+                            ${!v.isDefault ? '<span style="color:#ef5350;cursor:pointer;margin-left:8px;" onclick="deleteVehicle(\'' + key + '\')">删除</span>' : ''}
+                        </span>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        function calculateCargo() {
+            const name = document.getElementById('cargoName').value || '未命名货物';
+            const shape = shapes.find(s => s.id === selectedShape);
+            
+            const params = {};
+            shape.params.forEach(p => {
+                params[p] = parseFloat(document.getElementById('param_' + p).value) || 0;
+            });
+            
+            const quantity = parseInt(document.getElementById('cargoQuantity').value);
+            const unitWeight = parseFloat(document.getElementById('cargoWeight').value) || 0;
+            const stackable = document.getElementById('stackable').value;
+            
+            let length = 0, width = 0, height = 0;
+            
+            switch (selectedShape) {
+                case 'pipe':
+                case 'solidpipe':
+                    length = params.length || 0;
+                    width = params.outerDiameter || params.diameter || 0;
+                    height = width;
+                    break;
+                case 'rectpipe':
+                    length = params.length || 0;
+                    width = params.outerWidth || 0;
+                    height = params.outerHeight || 0;
+                    break;
+                case 'plate':
+                    length = params.length || 0;
+                    width = params.width || 0;
+                    height = params.thickness || 0;
+                    break;
+                case 'ibeam':
+                    length = params.length || 0;
+                    width = params.flangeWidth || 0;
+                    height = params.height || 0;
+                    break;
+            }
+            
+            if (!length || !width || !height || !quantity) {
+                alert('请填写完整的货物尺寸和数量');
+                return;
+            }
+            
+            const volume = length * width * height * quantity / 1000000;
+            const totalWeight = unitWeight * quantity;
+            const vehicle = vehicles[selectedVehicle];
+            
+            if (!vehicle) {
+                alert('请选择运输车辆');
+                return;
+            }
+            
+            let maxLayers = 1;
+            if (stackable === 'yes') {
+                maxLayers = Math.floor(vehicle.height / height);
+            }
+            
+            const maxLength = Math.floor(vehicle.length / length);
+            const maxWidth = Math.floor(vehicle.width / width);
+            const volumeCapacity = maxLength * maxWidth * maxLayers;
+            const weightCapacity = unitWeight > 0 ? Math.floor(vehicle.load / unitWeight) : Infinity;
+            const actualCapacity = Math.min(volumeCapacity, weightCapacity);
+            
+            const trips = Math.ceil(quantity / actualCapacity);
+            const usedVolume = length * width * height * actualCapacity / 1000000;
+            const usedWeight = unitWeight * actualCapacity;
+            const volumeUsage = (usedVolume / (vehicle.length * vehicle.width * vehicle.height / 1000000) * 100).toFixed(1);
+            const weightUsage = vehicle.load > 0 ? (usedWeight / vehicle.load * 100).toFixed(1) : 0;
+            
+            const resultDiv = document.getElementById('cargoResult');
+            resultDiv.innerHTML = `
+                <h3>计算结果</h3>
+                <div class="result-item">
+                    <span class="result-label">货物名称</span>
+                    <span class="result-value">${name}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">形状</span>
+                    <span class="result-value">${shape.name}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">外形尺寸</span>
+                    <span class="result-value">${length} × ${width} × ${height} cm</span>
+                </div>
+                    <span class="result-label">货物数量</span>
+                    <span class="result-value">${quantity} 个</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">总体积</span>
+                    <span class="result-value">${volume.toFixed(3)} m³</span>
+                </div>
+                ${unitWeight > 0 ? `
+                <div class="result-item">
+                    <span class="result-label">总重量</span>
+                    <span class="result-value">${totalWeight.toFixed(2)} kg</span>
+                </div>
+                ` : ''}
+                
+                <div class="result-highlight">
+                    <div class="label">单次最大装载量</div>
+                    <div class="value">${actualCapacity} 个</div>
+                </div>
+                
+                <div class="comparison">
+                    <div class="comparison-item">
+                        <div class="title">体积装载</div>
+                        <div class="value">${volumeCapacity}</div>
+                        <div class="unit">个</div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="title">重量装载</div>
+                        <div class="value">${weightCapacity === Infinity ? '不限' : weightCapacity}</div>
+                        <div class="unit">${weightCapacity === Infinity ? '' : '个'}</div>
+                    </div>
+                </div>
+                
+                <div class="result-item" style="margin-top: 12px;">
+                    <span class="result-label">需要运输次数</span>
+                    <span class="result-value" style="color: #e65100; font-size: 16px;">${trips} 次</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">车辆</span>
+                    <span class="result-value">${vehicle.name}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">车厢尺寸</span>
+                    <span class="result-value">${vehicle.length} × ${vehicle.width} × ${vehicle.height} cm</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">空间利用率</span>
+                    <span class="result-value">${volumeUsage}%</span>
+                </div>
+                ${unitWeight > 0 ? `
+                <div class="result-item">
+                    <span class="result-label">载重利用率</span>
+                    <span class="result-value">${weightUsage}%</span>
+                </div>
+                ` : ''}
+            `;
+            resultDiv.style.display = 'block';
+            
+            generateCargoVisualization(length, width, height, Math.min(actualCapacity, 30), vehicle, maxLayers);
+        }
+        
+        function generateCargoVisualization(cargoLength, cargoWidth, cargoHeight, quantity, vehicle, maxLayers) {
+            const visDiv = document.getElementById('cargoVisualization');
+            
+            const scaleTop = Math.min(180 / vehicle.length, 100 / vehicle.width);
+            const scaleFront = Math.min(180 / vehicle.width, 100 / vehicle.height);
+            const scaleSide = Math.min(180 / vehicle.length, 100 / vehicle.height);
+            
+            const vehicleWidthTop = vehicle.length * scaleTop;
+            const vehicleHeightTop = vehicle.width * scaleTop;
+            
+            const vehicleWidthFront = vehicle.width * scaleFront;
+            const vehicleHeightFront = vehicle.height * scaleFront;
+            
+            const vehicleWidthSide = vehicle.length * scaleSide;
+            const vehicleHeightSide = vehicle.height * scaleSide;
+            
+            const cargoWTop = cargoLength * scaleTop * 0.92;
+            const cargoHTop = cargoWidth * scaleTop * 0.92;
+            
+            const cargoWFront = cargoWidth * scaleFront * 0.92;
+            const cargoHFront = cargoHeight * scaleFront * 0.92;
+            
+            const cargoWSide = cargoLength * scaleSide * 0.92;
+            const cargoHSide = cargoHeight * scaleSide * 0.92;
+            
+            const colsLength = Math.floor(vehicle.length / cargoLength);
+            const colsWidth = Math.floor(vehicle.width / cargoWidth);
+            const layers = Math.min(maxLayers, Math.floor(vehicle.height / cargoHeight));
+            
+            let cargoHTMLTop = '';
+            let count = 0;
+            for (let row = 0; row < colsWidth && count < quantity; row++) {
+                for (let col = 0; col < colsLength && count < quantity; col++) {
+                    const left = 4 + col * (cargoWTop + 2);
+                    const top = 4 + row * (cargoHTop + 2);
+                    cargoHTMLTop += `<div class="cargo-item" style="left:${left}px;top:${top}px;width:${cargoWTop}px;height:${cargoHTop}px;">${count + 1}</div>`;
+                    count++;
+                }
+            }
+            
+            let cargoHTMLFront = '';
+            count = 0;
+            for (let layer = 0; layer < layers && count < quantity; layer++) {
+                for (let col = 0; col < colsWidth && count < quantity; col++) {
+                    const left = 4 + col * (cargoWFront + 2);
+                    const bottom = 4 + layer * (cargoHFront + 2);
+                    cargoHTMLFront += `<div class="cargo-item" style="left:${left}px;bottom:${bottom}px;width:${cargoWFront}px;height:${cargoHFront}px;">${count + 1}</div>`;
+                    count++;
+                }
+            }
+            
+            let cargoHTMLSide = '';
+            count = 0;
+            for (let layer = 0; layer < layers && count < quantity; layer++) {
+                for (let col = 0; col < colsLength && count < quantity; col++) {
+                    const left = 4 + col * (cargoWSide + 2);
+                    const bottom = 4 + layer * (cargoHSide + 2);
+                    cargoHTMLSide += `<div class="cargo-item" style="left:${left}px;bottom:${bottom}px;width:${cargoWSide}px;height:${cargoHSide}px;">${count + 1}</div>`;
+                    count++;
+                }
+            }
+            
+            visDiv.innerHTML = `
+                <h3>📦 货物装载三视图</h3>
+                <div style="display:grid;grid-template-columns:1fr;gap:12px;">
+                    <div class="view-box">
+                        <h4>正视图 (从前往后看)</h4>
+                        <div class="vehicle-schema" style="display:flex;justify-content:center;">
+                            <div class="vehicle-box" style="width:${vehicleWidthFront}px;height:${vehicleHeightFront}px;">
+                                ${cargoHTMLFront}
+                            </div>
+                        </div>
+                        <div class="vehicle-label">
+                            宽${vehicle.width}cm × 高${vehicle.height}cm | ${layers}层
+                        </div>
+                    </div>
+                    <div class="view-container">
+                        <div class="view-box">
+                            <h4>俯视图 (从上往下看)</h4>
+                            <div class="vehicle-schema" style="display:flex;justify-content:center;">
+                                <div class="vehicle-box" style="width:${vehicleWidthTop}px;height:${vehicleHeightTop}px;">
+                                    ${cargoHTMLTop}
+                                </div>
+                            </div>
+                            <div class="vehicle-label">
+                                长${vehicle.length}cm × 宽${vehicle.width}cm | 单层可放 ${colsLength * colsWidth} 个
+                            </div>
+                        </div>
+                        <div class="view-box">
+                            <h4>侧视图 (从侧面看)</h4>
+                            <div class="vehicle-schema" style="display:flex;justify-content:center;">
+                                <div class="vehicle-box" style="width:${vehicleWidthSide}px;height:${vehicleHeightSide}px;">
+                                    ${cargoHTMLSide}
+                                </div>
+                            </div>
+                            <div class="vehicle-label">
+                                长${vehicle.length}cm × 高${vehicle.height}cm | ${layers}层
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p style="font-size:11px;color:#666;margin-top:12px;">
+                    💡 三视图帮助您全面了解装载布局，实际装载请根据货物特性调整
+                </p>
+            `;
+            visDiv.style.display = 'block';
+        }
+        
+        function calculateLoad() {
+            const truckLength = parseFloat(document.getElementById('truckLength').value);
+            const truckWidth = parseFloat(document.getElementById('truckWidth').value);
+            const truckHeight = parseFloat(document.getElementById('truckHeight').value);
+            const truckLoad = parseFloat(document.getElementById('truckLoad').value);
+            
+            const itemLength = parseFloat(document.getElementById('itemLength').value);
+            const itemWidth = parseFloat(document.getElementById('itemWidth').value);
+            const itemHeight = parseFloat(document.getElementById('itemHeight').value);
+            const itemWeight = parseFloat(document.getElementById('itemWeight').value) || 0;
+            const stackable = document.getElementById('itemStackable').value;
+            
+            if (!truckLength || !truckWidth || !truckHeight || !truckLoad || !itemLength || !itemWidth || !itemHeight) {
+                alert('请填写所有必填字段');
+                return;
+            }
+            
+            let maxLayers = 1;
+            if (stackable === 'yes') {
+                maxLayers = Math.floor(truckHeight / itemHeight);
+            }
+            
+            const maxLength = Math.floor(truckLength / itemLength);
+            const maxWidth = Math.floor(truckWidth / itemWidth);
+            const volumeCapacity = maxLength * maxWidth * maxLayers;
+            const weightCapacity = itemWeight > 0 ? Math.floor(truckLoad / itemWeight) : Infinity;
+            const actualCapacity = Math.min(volumeCapacity, weightCapacity);
+            
+            const truckVolume = truckLength * truckWidth * truckHeight / 1000000;
+            const cargoVolume = itemLength * itemWidth * itemHeight * actualCapacity / 1000000;
+            const cargoWeight = itemWeight * actualCapacity;
+            
+            const volumeUsage = (cargoVolume / truckVolume * 100).toFixed(1);
+            const weightUsage = (cargoWeight / truckLoad * 100).toFixed(1);
+            
+            let limitType = '';
+            let limitColor = '';
+            if (volumeCapacity <= weightCapacity) {
+                limitType = '体积限制';
+                limitColor = '#2196f3';
+            } else {
+                limitType = '重量限制';
+                limitColor = '#ff9800';
+            }
+            
+            const resultDiv = document.getElementById('loadResult');
+            resultDiv.innerHTML = `
+                <h3>装载量计算结果</h3>
+                
+                <div class="result-item">
+                    <span class="result-label">车厢尺寸</span>
+                    <span class="result-value">${truckLength} × ${truckWidth} × ${truckHeight} cm</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">车厢容积</span>
+                    <span class="result-value">${truckVolume.toFixed(3)} m³</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">标准载重</span>
+                    <span class="result-value">${truckLoad} kg</span>
+                </div>
+                
+                <div class="result-highlight">
+                    <div class="label">最大装载量</div>
+                    <div class="value">${actualCapacity} 个</div>
+                </div>
+                
+                <div class="comparison">
+                    <div class="comparison-item">
+                        <div class="title">体积装载上限</div>
+                        <div class="value">${volumeCapacity}</div>
+                        <div class="unit">个</div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="title">重量装载上限</div>
+                        <div class="value">${weightCapacity === Infinity ? '不限' : weightCapacity}</div>
+                        <div class="unit">${weightCapacity === Infinity ? '' : '个'}</div>
+                    </div>
+                </div>
+                
+                <div class="result-item" style="margin-top: 12px; border-left: 4px solid ${limitColor};">
+                    <span class="result-label">限制因素</span>
+                    <span class="result-value" style="color: ${limitColor};">${limitType}</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">货物总体积</span>
+                    <span class="result-value">${cargoVolume.toFixed(3)} m³</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">货物总重量</span>
+                    <span class="result-value">${cargoWeight.toFixed(2)} kg</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">空间利用率</span>
+                    <span class="result-value">${volumeUsage}%</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">载重利用率</span>
+                    <span class="result-value">${weightUsage}%</span>
+                </div>
+                
+                ${parseFloat(weightUsage) > 90 ? `
+                <div class="warning">
+                    ⚠️ 警告：载重利用率超过90%，请注意不要超载！
+                </div>
+                ` : ''}
+            `;
+            resultDiv.style.display = 'block';
+            
+            generateLoadVisualization(itemLength, itemWidth, itemHeight, Math.min(actualCapacity, 30), truckLength, truckWidth, truckHeight, maxLayers);
+        }
+        
+        function generateLoadVisualization(cargoLength, cargoWidth, cargoHeight, quantity, truckLength, truckWidth, truckHeight, maxLayers) {
+            const visDiv = document.getElementById('loadVisualization');
+            
+            const scaleTop = Math.min(180 / truckLength, 100 / truckWidth);
+            const scaleFront = Math.min(180 / truckWidth, 100 / truckHeight);
+            const scaleSide = Math.min(180 / truckLength, 100 / truckHeight);
+            
+            const vehicleWidthTop = truckLength * scaleTop;
+            const vehicleHeightTop = truckWidth * scaleTop;
+            
+            const vehicleWidthFront = truckWidth * scaleFront;
+            const vehicleHeightFront = truckHeight * scaleFront;
+            
+            const vehicleWidthSide = truckLength * scaleSide;
+            const vehicleHeightSide = truckHeight * scaleSide;
+            
+            const cargoWTop = cargoLength * scaleTop * 0.92;
+            const cargoHTop = cargoWidth * scaleTop * 0.92;
+            
+            const cargoWFront = cargoWidth * scaleFront * 0.92;
+            const cargoHFront = cargoHeight * scaleFront * 0.92;
+            
+            const cargoWSide = cargoLength * scaleSide * 0.92;
+            const cargoHSide = cargoHeight * scaleSide * 0.92;
+            
+            const colsLength = Math.floor(truckLength / cargoLength);
+            const colsWidth = Math.floor(truckWidth / cargoWidth);
+            const layers = Math.min(maxLayers, Math.floor(truckHeight / cargoHeight));
+            
+            let cargoHTMLTop = '';
+            let count = 0;
+            for (let row = 0; row < colsWidth && count < quantity; row++) {
+                for (let col = 0; col < colsLength && count < quantity; col++) {
+                    const left = 4 + col * (cargoWTop + 2);
+                    const top = 4 + row * (cargoHTop + 2);
+                    cargoHTMLTop += `<div class="cargo-item" style="left:${left}px;top:${top}px;width:${cargoWTop}px;height:${cargoHTop}px;">${count + 1}</div>`;
+                    count++;
+                }
+            }
+            
+            let cargoHTMLFront = '';
+            count = 0;
+            for (let layer = 0; layer < layers && count < quantity; layer++) {
+                for (let col = 0; col < colsWidth && count < quantity; col++) {
+                    const left = 4 + col * (cargoWFront + 2);
+                    const bottom = 4 + layer * (cargoHFront + 2);
+                    cargoHTMLFront += `<div class="cargo-item" style="left:${left}px;bottom:${bottom}px;width:${cargoWFront}px;height:${cargoHFront}px;">${count + 1}</div>`;
+                    count++;
+                }
+            }
+            
+            let cargoHTMLSide = '';
+            count = 0;
+            for (let layer = 0; layer < layers && count < quantity; layer++) {
+                for (let col = 0; col < colsLength && count < quantity; col++) {
+                    const left = 4 + col * (cargoWSide + 2);
+                    const bottom = 4 + layer * (cargoHSide + 2);
+                    cargoHTMLSide += `<div class="cargo-item" style="left:${left}px;bottom:${bottom}px;width:${cargoWSide}px;height:${cargoHSide}px;">${count + 1}</div>`;
+                    count++;
+                }
+            }
+            
+            visDiv.innerHTML = `
+                <h3>📦 货物装载三视图</h3>
+                <div style="display:grid;grid-template-columns:1fr;gap:12px;">
+                    <div class="view-box">
+                        <h4>正视图 (从前往后看)</h4>
+                        <div class="vehicle-schema" style="display:flex;justify-content:center;">
+                            <div class="vehicle-box" style="width:${vehicleWidthFront}px;height:${vehicleHeightFront}px;">
+                                ${cargoHTMLFront}
+                            </div>
+                        </div>
+                        <div class="vehicle-label">
+                            宽${truckWidth}cm × 高${truckHeight}cm | ${layers}层
+                        </div>
+                    </div>
+                    <div class="view-container">
+                        <div class="view-box">
+                            <h4>俯视图 (从上往下看)</h4>
+                            <div class="vehicle-schema" style="display:flex;justify-content:center;">
+                                <div class="vehicle-box" style="width:${vehicleWidthTop}px;height:${vehicleHeightTop}px;">
+                                    ${cargoHTMLTop}
+                                </div>
+                            </div>
+                            <div class="vehicle-label">
+                                长${truckLength}cm × 宽${truckWidth}cm | 单层可放 ${colsLength * colsWidth} 个
+                            </div>
+                        </div>
+                        <div class="view-box">
+                            <h4>侧视图 (从侧面看)</h4>
+                            <div class="vehicle-schema" style="display:flex;justify-content:center;">
+                                <div class="vehicle-box" style="width:${vehicleWidthSide}px;height:${vehicleHeightSide}px;">
+                                    ${cargoHTMLSide}
+                                </div>
+                            </div>
+                            <div class="vehicle-label">
+                                长${truckLength}cm × 高${truckHeight}cm | ${layers}层
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            visDiv.style.display = 'block';
+        }
+        
+        function calculateMass() {
+            const density = parseFloat(document.getElementById('customDensity').value);
+            const quantity = parseInt(document.getElementById('cargoQuantity').value) || 1;
+            
+            if (!density || density <= 0) {
+                alert('请输入有效的材料密度');
+                return;
+            }
+            
+            let volume = 0;
+            let params = {};
+            let formula = '';
+            
+            const shape = shapes.find(s => s.id === selectedShape);
+            
+            shape.params.forEach(param => {
+                params[param] = parseFloat(document.getElementById('param_' + param).value) || 0;
+            });
+            
+            switch (selectedShape) {
+                case 'pipe':
+                    if (!params.length || !params.outerDiameter || !params.innerDiameter) {
+                        alert('请填写所有尺寸参数');
+                        return;
+                    }
+                    if (params.innerDiameter >= params.outerDiameter) {
+                        alert('内径必须小于外径');
+                        return;
+                    }
+                    const outerRadius = params.outerDiameter / 2;
+                    const innerRadius = params.innerDiameter / 2;
+                    volume = Math.PI * (outerRadius * outerRadius - innerRadius * innerRadius) * params.length;
+                    formula = `体积 = π × (外半径² - 内半径²) × 长度<br>
+                               = π × (${outerRadius.toFixed(2)}² - ${innerRadius.toFixed(2)}²) × ${params.length}<br>
+                               = π × ${(outerRadius*outerRadius - innerRadius*innerRadius).toFixed(4)} × ${params.length}`;
+                    break;
+                    
+                case 'solidpipe':
+                    if (!params.length || !params.diameter) {
+                        alert('请填写所有尺寸参数');
+                        return;
+                    }
+                    const radius = params.diameter / 2;
+                    volume = Math.PI * radius * radius * params.length;
+                    formula = `体积 = π × 半径² × 长度<br>
+                               = π × ${radius.toFixed(2)}² × ${params.length}<br>
+                               = π × ${(radius*radius).toFixed(4)} × ${params.length}`;
+                    break;
+                    
+                case 'rectpipe':
+                    if (!params.length || !params.outerWidth || !params.outerHeight || !params.thickness) {
+                        alert('请填写所有尺寸参数');
+                        return;
+                    }
+                    if (params.thickness * 2 >= params.outerWidth || params.thickness * 2 >= params.outerHeight) {
+                        alert('壁厚过大，请检查尺寸');
+                        return;
+                    }
+                    const innerWidth = params.outerWidth - 2 * params.thickness;
+                    const innerHeight = params.outerHeight - 2 * params.thickness;
+                    volume = params.length * (params.outerWidth * params.outerHeight - innerWidth * innerHeight);
+                    formula = `体积 = 长度 × (外截面面积 - 内截面面积)<br>
+                               = ${params.length} × (${params.outerWidth} × ${params.outerHeight} - ${innerWidth.toFixed(2)} × ${innerHeight.toFixed(2)})<br>
+                               = ${params.length} × ${(params.outerWidth * params.outerHeight - innerWidth * innerHeight).toFixed(4)}`;
+                    break;
+                    
+                case 'plate':
+                    if (!params.length || !params.width || !params.thickness) {
+                        alert('请填写所有尺寸参数');
+                        return;
+                    }
+                    volume = params.length * params.width * params.thickness;
+                    formula = `体积 = 长 × 宽 × 厚<br>
+                               = ${params.length} × ${params.width} × ${params.thickness}`;
+                    break;
+                    
+                case 'ibeam':
+                    if (!params.length || !params.height || !params.flangeWidth || !params.webThick || !params.flangeThick) {
+                        alert('请填写所有尺寸参数');
+                        return;
+                    }
+                    const webArea = (params.height - 2 * params.flangeThick) * params.webThick;
+                    const flangeArea = 2 * params.flangeWidth * params.flangeThick;
+                    volume = params.length * (webArea + flangeArea);
+                    formula = `体积 = 长度 × (腹板面积 + 2×翼缘面积)<br>
+                               = ${params.length} × ((${params.height} - 2×${params.flangeThick}) × ${params.webThick} + 2 × ${params.flangeWidth} × ${params.flangeThick})<br>
+                               = ${params.length} × ${(webArea + flangeArea).toFixed(4)}`;
+                    break;
+            }
+            
+            const volumeCm3 = volume;
+            const volumeM3 = volume / 1000000;
+            const mass = volumeCm3 * density / 1000;
+            const totalMass = mass * quantity;
+            const totalVolume = volumeM3 * quantity;
+            
+            document.getElementById('cargoWeight').value = mass.toFixed(3);
+            document.getElementById('totalWeight').value = totalMass.toFixed(3);
+            
+            const material = materials.find(m => m.id === document.getElementById('materialSelect').value);
+            
+            const resultDiv = document.getElementById('massResult');
+            resultDiv.innerHTML = `
+                <h3>质量计算结果</h3>
+                
+                <div class="result-item">
+                    <span class="result-label">材料</span>
+                    <span class="result-value">${material ? material.name : '自定义'}</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">密度</span>
+                    <span class="result-value">${density} g/cm³ = ${density * 1000} kg/m³</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">形状</span>
+                    <span class="result-value">${shape.name}</span>
+                </div>
+                
+                <div class="result-highlight">
+                    <div class="label">单件质量</div>
+                    <div class="value">${mass.toFixed(3)} kg</div>
+                </div>
+                
+                <div class="comparison">
+                    <div class="comparison-item">
+                        <div class="title">单件体积</div>
+                        <div class="value">${volumeCm3.toFixed(2)}</div>
+                        <div class="unit">cm³</div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="title">单件体积</div>
+                        <div class="value">${volumeM3.toFixed(6)}</div>
+                        <div class="unit">m³</div>
+                    </div>
+                </div>
+                
+                ${quantity > 1 ? `
+                <div class="result-highlight" style="margin-top: 12px;">
+                    <div class="label">总质量 (${quantity}件)</div>
+                    <div class="value">${totalMass.toFixed(3)} kg</div>
+                </div>
+                
+                <div class="result-item" style="margin-top: 12px;">
+                    <span class="result-label">总体积</span>
+                    <span class="result-value">${totalVolume.toFixed(6)} m³ (${(totalVolume * 1000000).toFixed(2)} cm³)</span>
+                </div>
+                ` : ''}
+                
+                <div class="info-box" style="margin-top: 12px;">
+                    📐 尺寸参数：${shape.params.map(p => {
+                        const labels = {length: '长', outerDiameter: '外径', innerDiameter: '内径', 
+                                       diameter: '直径', outerWidth: '外宽', outerHeight: '外高', 
+                                       thickness: '壁厚', width: '宽'};
+                        return `${labels[p]}: ${params[p]}cm`;
+                    }).join(' | ')}
+                </div>
+                
+                <div class="info-box" style="margin-top: 8px; background: #f3e5f5; border-left-color: #9c27b0; color: #7b1fa2;">
+                    📝 计算公式：<br>${formula}<br><br>
+                    质量 = 体积 × 密度 = ${volumeCm3.toFixed(2)} cm³ × ${density} g/cm³ ÷ 1000 = ${mass.toFixed(3)} kg
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabId = this.dataset.tab;
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        init();
+    </script>
+</body>
+</html>
